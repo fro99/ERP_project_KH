@@ -1,0 +1,970 @@
+/* ===================================
+   KH EduERP - 학생 대시보드 스타일
+   (Student Dashboard)
+   =================================== */
+/* ===== 메인 ===== */
+.student {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #f8f9fc;
+}
+
+/* ===== 카드 기본 ===== */
+.student .card h2 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: #222;
+}
+
+/* ===================================
+   출석률 (도넛 차트)
+   =================================== */
+.student .attendance-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.student .donut-wrapper {
+    position: relative;
+    width: 180px;
+    aspect-ratio: 1 / 1;
+}
+
+.student svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.student circle {
+    fill: none;
+    stroke-width: 18;
+    transform-origin: center;
+}
+
+.student .bg {
+    stroke: #e5e5ff;
+}
+
+.student .attend {
+    stroke: #4b45ff;
+    stroke-linecap: round;
+    transition: stroke-dasharray 0.6s ease;
+}
+
+.student .late {
+    stroke: #ffd84d;
+    stroke-linecap: round;
+}
+
+.student .absent {
+    stroke: #ff6b6b;
+    stroke-linecap: round;
+}
+
+.student .chart-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 22px;
+    font-weight: 700;
+    color: #222;
+}
+
+.student .attendance-details {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 15px;
+}
+
+/* ===== 범례 (Legend) ===== */
+.student .legend {
+    display: flex;
+    gap: 16px;
+    margin-top: 8px;
+    font-size: 13px;
+    color: #555;
+}
+
+.student .legend span::before {
+    content: '';
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: middle;
+}
+
+.student .legend .att::before {
+    background: #4b45ff;
+}
+
+.student .legend .late::before {
+    background: #ffd84d;
+}
+
+.student .legend .abs::before {
+    background: #ff6b6b;
+}
+
+/* ===================================
+   출석 상태 색상 (상세기록용)
+   =================================== */
+.attend-text {
+    color: #4b45ff;
+    font-weight: 600;
+}
+.late-text {
+    color: #f4b400;
+    font-weight: 600;
+}
+.absent-text {
+    color: #ea4335;
+    font-weight: 600;
+}
+
+/* ===================================
+   이번달 일정
+   =================================== */
+.student .schedule ul {
+    margin-top: 6px;
+    margin-left: 18px;
+    line-height: 1.8;
+    font-size: 14px;
+    color: #333;
+}
+
+/* ===================================
+   상세 기록 표
+   =================================== */
+.student .details-card table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+.student .details-card th,
+.student .details-card td {
+    text-align: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.attend-text {
+    color: #4b45ff;
+    font-weight: 600;
+}
+
+.late-text {
+    color: #ffd84d;
+    font-weight: 600;
+}
+
+.absent-text {
+    color: #ff6b6b;
+    font-weight: 600;
+}
+/* ===================================
+   주간 이동 버튼
+   =================================== */
+.week-nav {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.week-nav button {
+    background-color: #4b45ff;
+    color: white;
+    font-size: 13px;
+    border: none;
+    padding: 6px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.week-nav button:hover {
+    background-color: #3c38d2;
+}
+
+/* 비활성화 상태 (데이터 없음) */
+.week-nav button:disabled,
+.week-nav button.disabled {
+    background-color: #ddd;
+    color: #777;
+    cursor: not-allowed;
+    opacity: 0.6;
+    box-shadow: none;
+}
+
+/* ===============================
+   출결정정 (student-attendance)
+   =============================== */
+
+.student-attendance .card h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+/* ===== 신청 폼 ===== */
+.student-attendance .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.student-attendance .form-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.student-attendance .form-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.student-attendance label {
+  font-weight: 600;
+  font-size: 14px;
+  color: #222;
+}
+
+.student-attendance textarea,
+.student-attendance input[type="date"],
+.student-attendance input[type="file"],
+.student-attendance select {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  background: #fff;
+}
+
+.student-attendance textarea {
+  height: 80px;
+  resize: none;
+}
+
+.student-attendance .form-submit {
+  text-align: right;
+}
+
+
+
+/* ===== 처리 현황 ===== */
+.student-attendance table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.student-attendance tbody tr:nth-child(even) {
+  background: #fafbff;
+}
+
+.student-attendance .status {
+  padding: 4px 10px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.student-attendance .status.pending {
+  background: #fff5d9;
+  color: #d87d00;
+}
+
+.student-attendance .status.approved {
+  background: #e9fff0;
+  color: #1c9a4c;
+}
+
+/* ===============================
+   강의만족도 (student-satisfaction)
+   =============================== */
+
+.student-satisfaction .content {
+  justify-content: center;
+}
+
+.student-satisfaction .card {
+}
+
+.student-satisfaction .card h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 24px;
+  line-height: 1.4;
+}
+
+.student-satisfaction .card h2 small {
+  font-size: 12px;
+  color: #666;
+  font-weight: 500;
+}
+
+.student-satisfaction form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.student-satisfaction .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.student-satisfaction label {
+  font-weight: 600;
+  font-size: 15px;
+  color: #222;
+}
+
+.student-satisfaction select {
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.student-satisfaction textarea {
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  resize: none;
+  height: 100px;
+}
+
+.student-satisfaction .form-submit {
+  text-align: right;
+  margin-top: 20px;
+}
+
+
+/* ===============================
+   상담신청 (student-consult)
+   =============================== */
+
+.student-consult .card h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 22px;
+}
+
+/* ===== 폼 ===== */
+.student-consult .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.student-consult .form-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.student-consult .form-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.student-consult label {
+  font-weight: 600;
+  font-size: 14px;
+  color: #222;
+}
+
+.student-consult select,
+.student-consult input[type="date"],
+.student-consult input[type="time"],
+.student-consult textarea {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  background: #fff;
+}
+
+.student-consult textarea {
+  resize: none;
+  height: 80px;
+}
+
+.student-consult .form-submit {
+  text-align: right;
+  margin-top: 6px;
+}
+
+/* ===== 신청 내역 ===== */
+.student-consult table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.student-consult tbody tr:nth-child(even) {
+  background: #fafbff;
+}
+
+.student-consult .status {
+  padding: 4px 10px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.student-consult .status.pending {
+  background: #fff5d9;
+  color: #d87d00;
+}
+
+.student-consult .status.approved {
+  background: #e9fff0;
+  color: #1c9a4c;
+}
+
+/* ===============================
+   성적조회 (student-score)
+   =============================== */
+/* 성적 조회 테이블 가운데 정렬 */
+.score-table {
+    width: 60%;       /* 가운데로 오게 적당한 너비 */
+    margin: 0 auto;   /* 중앙 정렬 */
+}
+/* 성적조회 페이지 제목 */
+.student-score .content.score h2 {
+    font-size: 20px;         /* 더 크게 */
+    font-weight: 600;
+    text-align: center;      /* 가운데 정렬 */
+    margin-bottom: 28px;     /* 아래 여백 */
+}
+
+
+/* ===== 학생 정보 영역 ===== */
+.student-score .student-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  margin-left: 50px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.student-score .student-info p {
+  font-size: 15px;
+  color: #333;
+}
+
+.student-score .subject-select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+    margin-right: 30px;
+}
+
+.student-score select {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+  background: #fff;
+}
+
+/* ===== 성적 결과 영역 ===== */
+.student-score .score-result {
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 18px 20px;
+  background: #fafbff;
+  margin-top: 16px;
+}
+
+.student-score .score-result p {
+  margin: 6px 0;
+  font-size: 15px;
+  color: #333;
+}
+
+.student-score .score-result .subject-title {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.student-score .score-result .score-value span {
+  font-weight: 700;
+  color: #4b5dff;
+}
+
+/* 점수 셀 안에서 점수 + 버튼 정렬 */
+.student-score .score-table .score-cell {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+
+/* 정정 신청 버튼 스타일 */
+.student-score .btn-correct {
+    padding: 2px 10px;
+    border-radius: 999px;
+    border: 1px solid #4a66f7;
+    background: #fff;
+    color: #4a66f7;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.student-score .btn-correct:hover {
+    background: #4a66f7;
+    color: #fff;
+}
+/* ===============================
+   성적정정 - 희망 점수 입력칸
+   =============================== */
+
+/* 기본 폼 인풋 스타일과 통일 */
+.student-attendance input[type="number"] {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    background: #fff;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* 포커스 시 효과 */
+.student-attendance input[type="number"]:focus {
+    border-color: #4b45ff;
+    box-shadow: 0 0 0 3px rgba(75, 93, 255, 0.1);
+    outline: none;
+}
+/* ===============================
+   마이페이지 (student-mypage)
+   =============================== */
+
+.student-mypage .content {
+  justify-content: center;
+}
+
+.student-mypage .card h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 32px;
+  text-align: left;
+}
+
+/* ===== 폼 영역 ===== */
+.student-mypage form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.student-mypage .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.student-mypage label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #222;
+}
+
+.student-mypage input,
+.student-mypage select {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  background: #fff;
+  width: 100%;
+}
+
+.student-mypage .birth-row {
+  display: flex;
+  gap: 10px;
+}
+
+.student-mypage .birth-row select {
+  flex: 1;
+}
+
+/* ===== 버튼 영역 ===== */
+.student-mypage .form-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.student-mypage .form-buttons button {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 24px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  transition: 0.2s;
+}
+
+/* ===============================
+   문의 목록 (student-inquiry)
+   =============================== */
+
+.student-inquiry .content {
+  justify-content: center;
+}
+
+.student-inquiry .card h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+/* ===== 테이블 ===== */
+.student-inquiry .inquiry-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+
+
+
+
+
+
+/* 상태 색상 */
+.student-inquiry .status {
+  font-weight: 600;
+}
+
+.student-inquiry .status.pending {
+  color: #e97900; /* 대기 */
+}
+
+.student-inquiry .status.done {
+  color: #0d9a4c; /* 답변 */
+}
+
+/* ===== 페이지네이션 ===== */
+.student-inquiry .pagination {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 22px;
+}
+
+.student-inquiry .pagination button {
+    width: 32px;
+    height: 32px;
+    border: 1px solid #ccc;
+    background: #fff;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.student-inquiry .pagination button:hover {
+    background: #eef1ff;
+    border-color: #6b5bff;
+}
+
+/* ===== 글쓰기 버튼 ===== */
+.student-inquiry .inquiry-write {
+  text-align: right;
+}
+
+/* ===============================
+   문의 상세보기 (student-inquiry-detail)
+   =============================== */
+
+.student-inquiry-detail .content {
+  justify-content: center;
+}
+
+.student-inquiry-detail .card h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 24px;
+}
+
+/* ===== 문의 정보 ===== */
+.student-inquiry-detail .inquiry-header {
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 12px;
+  margin-bottom: 20px;
+}
+
+.student-inquiry-detail .inquiry-header p {
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+.student-inquiry-detail .info-row {
+  display: flex;
+  justify-content: space-between;
+  color: #666;
+  font-size: 13px;
+}
+
+.student-inquiry-detail .status.pending {
+  color: #e97900;
+  font-weight: 600;
+}
+
+.student-inquiry-detail .status.done {
+  color: #0d9a4c;
+  font-weight: 600;
+}
+
+/* ===== 문의 내용 ===== */
+.student-inquiry-detail .inquiry-body {
+  background: #fafbff;
+  border: 1px solid #e1e2ef;
+  border-radius: 10px;
+  padding: 18px 20px;
+  line-height: 1.6;
+  font-size: 14px;
+  color: #333;
+  margin-bottom: 28px;
+}
+
+/* ===== 관리자 답변 ===== */
+.student-inquiry-detail .inquiry-reply {
+  background: #f7f8ff;
+  border: 1px solid #d9dbff;
+  border-radius: 10px;
+  padding: 18px 20px 20px;
+}
+
+.student-inquiry-detail .inquiry-reply h3 {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.student-inquiry-detail .reply-box {
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  padding: 16px 18px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #333;
+  position: relative;
+}
+
+.student-inquiry-detail .reply-box .reply-date {
+  display: block;
+  text-align: right;
+  font-size: 12px;
+  color: #888;
+  margin-top: 6px;
+}
+
+/* ===== 버튼 영역 ===== */
+.student-inquiry-detail .btn-area {
+  text-align: center;
+  margin-top: 32px;
+}
+
+/* ===============================
+   문의 작성 페이지 (student-inquiry-write)
+   =============================== */
+
+.student-inquiry-write .content {
+  flex: 1;
+  padding: 40px 48px;
+  background: #f8f9fc;
+  display: flex;
+  justify-content: center;
+}
+
+.student-inquiry-write .card h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 28px;
+}
+
+.student-inquiry-write .inquiry-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.student-inquiry-write .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.student-inquiry-write label {
+  font-weight: 600;
+  font-size: 14px;
+  color: #333;
+}
+
+.student-inquiry-write input,
+.student-inquiry-write select,
+.student-inquiry-write textarea {
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-family: 'Pretendard', sans-serif;
+}
+
+.student-inquiry-write input::placeholder,
+.student-inquiry-write textarea::placeholder {
+  color: #aaa;
+}
+
+.student-inquiry-write select {
+  cursor: pointer;
+  height: 38px;
+}
+
+.student-inquiry-write textarea {
+  min-height: 180px;
+  resize: none;
+}
+
+/* ===== 등록 버튼 ===== */
+.student-inquiry-write .btn-area {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+/* ===================================
+   KH EduERP - 학생 기자재 신청
+   (Student Facility)
+   =================================== */
+
+/* ===== 페이지 전체 레이아웃 ===== */
+.student-facility .content {
+  flex-direction: row;
+}
+
+.student-facility .facility-container {
+  display: grid;
+  grid-template-columns: 1.2fr 1.8fr;
+  gap: 28px;
+  width: 100%;
+}
+
+/* ===== 기자재 신청 폼 ===== */
+.student-facility form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.student-facility label {
+  font-weight: 600;
+  font-size: 14px;
+  color: #222;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.student-facility select,
+.student-facility input,
+.student-facility textarea {
+  width: 100%;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+  background: #fff;
+  transition: 0.2s;
+}
+
+.student-facility select:focus,
+.student-facility input:focus,
+.student-facility textarea:focus {
+  border-color: #4b5dff;
+  box-shadow: 0 0 0 3px rgba(75, 93, 255, 0.1);
+  outline: none;
+}
+
+.student-facility textarea {
+  resize: none;
+  height: 80px;
+}
+
+/* ===== 신청 내역 테이블 ===== */
+.facility-history table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  margin-top: 10px;
+}
+
+
+
+.facility-history thead th {
+  border-top: none;
+}
+
+.facility-history tbody tr:nth-child(even) {
+  background: #fafbff;
+}
+
+/* ===== 상태 배지 색상 ===== */
+.status {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.status.pending {
+  background: #fff5d9;
+  color: #d87d00;
+}
+
+.status.approved {
+  background: #e9fff0;
+  color: #1c9a4c;
+}
+
+.status.rejected {
+  background: #ffe9e9;
+  color: #d93c3c;
+}
+
+/* ===== 반응형 조정 ===== */
+@media (max-width: 900px) {
+  .student-facility .facility-container {
+    grid-template-columns: 1fr;
+  }
+}

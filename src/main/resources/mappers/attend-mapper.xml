@@ -1,0 +1,473 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kh.classLink.model.mapper.AttendMapper">
+    <!--member-->
+    <resultMap id="memberResultMap" type="Member">
+        <result column="MEMBER_NO" property="memberNo"/>
+        <result column="MEMBER_ID" property="memberId"/>
+        <result column="MEMBER_NAME" property="memberName"/>
+        <result column="MEMBER_PASSWORD" property="memberPassword"/>
+        <result column="CREATE_DATE" property="createDate"/>
+        <result column="UPDATE_DATE" property="updateDate"/>
+        <result column="STATUS" property="status"/>
+        <result column="EMAIL" property="email"/>
+        <result column="PHONE" property="phone"/>
+        <result column="ADDRESS" property="address"/>
+        <result column="ROLE" property="role"/>
+        <result column="BIRTH_DATE" property="birthDate"/>
+        <result column="LECTURE_NAME" property="lectureName"/>
+        <result column="COMMUTE_RATE" property="commuteRate"/>
+        <result column="COMMUTE_MONTH" property="commuteMonth"/>
+    </resultMap>
+
+    <resultMap id="commuteResultMap" type="Commute">
+        <result column="COMMUTE_NO" property="commuteNo"/>
+        <result column="COMMUTE_STATUS" property="commuteStatus"/>
+        <result column="COMMUTE_DATE" property="commuteDate"/>
+        <result column="CREATE_DATE" property="createDate"/>
+        <result column="UPDATE_DATE" property="updateDate"/>
+        <result column="MEMBER_NO" property="memberNo"/>
+    </resultMap>
+
+    <!--class-->
+    <resultMap id="classResultMap" type="Class">
+        <result column="CLASS_NO" property="classNo"/>
+        <result column="CLASS_NAME" property="className"/>
+        <result column="MEMBER_COUNT" property="memberCount"/>
+        <result column="START_DATE" property="startDate"/>
+        <result column="END_DATE" property="endDate"/>
+        <result column="CONTROLL_NO" property="controllNo"/>
+        <result column="PLAN_DATE" property="planDate"/>
+    </resultMap>
+    <!--attend-->
+    <resultMap id="attendResultMap" type="Attend">
+        <result column="ATTEND_NO" property="attendNo"/>
+        <result column="ATTEND_STATUS" property="attendStatus"/>
+        <result column="ATTEND_DATE" property="attendDate"/>
+        <result column="CREATE_DATE" property="createDate"/>
+        <result column="UPDATE_DATE" property="updateDate"/>
+        <result column="SESSION_NO" property="sessionNo"/>
+        <result column="STUDENT_NO" property="studentNo"/>
+        <result column="MEMBER_NAME" property="memberName"/>
+        <result column="CLASS_NAME" property="className"/>
+        <result column="CLASS_NO" property="classNo"/>
+        <result column="START_DATE" property="startDate"/>
+        <result column="END_DATE" property="endDate"/>
+        <result column="ATTEND_COUNT" property="attendCount"/>
+        <result column="LATE_COUNT" property="lateCount"/>
+        <result column="ABSENT_COUNT" property="absentCount"/>
+        <result column="ATTEND_RATE" property="attendRate"/>
+        <result column="ATTEND_MONTH" property="attendMonth"/>
+    </resultMap>
+
+    <resultMap id="attendUpdateResultMap" type="AttendUpdate">
+        <result column="ATTEND_UPDATE_NO" property="attendUpdateNo"/>
+        <result column="ATTEND_UPDATE_CONTENT" property="attendUpdateContent"/>
+        <result column="CORRECTION_APPLICATION_DATE" property="correctionApplicationDate"/>
+        <result column="STATUS" property="status"/>
+        <result column="REFUSAL" property="refusal"/>
+        <result column="CREATE_DATE" property="createDate"/>
+        <result column="UPDATE_DATE" property="updateDate"/>
+        <result column="APPROVER_MEMBER_NO" property="approverMemberNo"/>
+        <result column="ATTEND_NO" property="attendNo"/>
+        <result column="ATTEND_STATUS" property="attendStatus"/>
+        <result column="MEMBER_NO" property="memberNo"/>
+        <result column="STUDENT_NO" property="studentNo"/>
+        <result column="APPROVER_MEMBER_NAME" property="approverMemberName"/>
+        <result column="ATTEND_UPDATE_FILE_NO" property="attendUpdateFileNo"/>
+        <result column="ATTEND_UPDATE_FILE_NAME" property="attendUpdateFileName"/>
+        <result column="ATTEND_UPDATE_FILE_ORI_NAME" property="attendUpdateFileOriName"/>
+        <result column="FILE_PATH" property="filePath"/>
+    </resultMap>
+
+    <resultMap id="attendUpdateFileResultMap" type="AttendUpdateFile">
+        <result column="ATTEND_UPDATE_FILE_NO" property="attendUpdateFileNo"/>
+        <result column="ATTEND_UPDATE_NO" property="attendUpdateNo"/>
+        <result column="ATTEND_UPDATE_FILE_NAME" property="attendUpdateFileName"/>
+        <result column="FILE_PATH" property="filePath"/>
+        <result column="CREATE_DATE" property="createDate"/>
+        <result column="UPDATE_DATE" property="updateDate"/>
+        <result column="ATTEND_UPDATE_FILE_ORI_NAME" property="attendUpdateFileOriName"/>
+    </resultMap>
+
+    <!--직원수 체크-->
+    <select id="selectEmpCount" resultType="int">
+        SELECT COUNT(*)
+        FROM MEMBER
+        WHERE ROLE NOT IN ('STUDENT')
+    </select>
+
+        <!--관리자 학생 조회-->
+        <select id="findAllStudentsForAdmin"
+                parameterType="com.kh.classLink.model.vo.PageInfo"
+                resultType="com.kh.classLink.model.vo.Member">
+            SELECT *
+            FROM (
+            SELECT
+            ROWNUM rnum,
+            t.*
+            FROM (
+            SELECT
+            m.MEMBER_NO   AS memberNo,
+            m.MEMBER_ID   AS memberId,
+            m.MEMBER_NAME AS memberName,
+            c.CLASS_NAME  AS className,
+            m.PHONE       AS phone,
+
+            /* 🔥 출석률 (없으면 0%) */
+            NVL(
+            ROUND(
+            SUM(
+            CASE
+            WHEN a.ATTEND_STATUS = '출석' THEN 1
+            ELSE 0
+            END
+            ) * 100.0
+            / CASE WHEN COUNT(a.ATTEND_NO) = 0 THEN 1 ELSE COUNT(a.ATTEND_NO) END
+            ),
+            0) AS attendRate,
+
+            m.STATUS AS status
+
+            FROM MEMBER m
+            LEFT JOIN CLASS_STUDENT cs ON m.MEMBER_NO = cs.MEMBER_NO
+            LEFT JOIN CLASS c ON cs.CLASS_NO = c.CLASS_NO
+            LEFT JOIN ATTEND a ON cs.STUDENT_NO = a.STUDENT_NO
+
+            WHERE UPPER(m.ROLE) = 'STUDENT'
+
+            GROUP BY
+            m.MEMBER_NO,
+            m.MEMBER_ID,
+            m.MEMBER_NAME,
+            c.CLASS_NAME,
+            m.PHONE,
+            m.STATUS
+
+            ORDER BY m.MEMBER_NAME
+            ) t
+            )
+            WHERE rnum BETWEEN #{startRow} AND #{endRow}
+
+
+        </select>
+
+    <!--학생 수 카운트-->
+    <select id="getStudentCount" resultType="int">
+        SELECT COUNT(*)
+        FROM MEMBER
+        WHERE UPPER(ROLE) = 'STUDENT'
+    </select>
+
+    <!--직원 관리 조회--><!--추후 개발하면서 계속 확인-->
+    <select id="selectEmpList" resultMap="memberResultMap">
+        SELECT M.MEMBER_NAME,
+            NVL(L.LECTURE_NAME, '수업X') AS LECTURE_NAME,
+            M.PHONE,
+            NVL(
+                ROUND(
+                (SUM(CASE WHEN C.COMMUTE_STATUS IN ('IN', 'LATE', 'HALF') THEN 1 ELSE 0 END)    / COUNT(*)) * 100,
+                1), 0
+            ) AS COMMUTE_RATE,
+            CASE WHEN M.ROLE = 'ADMIN' THEN '관리자' ELSE '강사' END AS ROLE,
+            CASE WHEN M.STATUS = 'Y' THEN '재직' ELSE '퇴사' END AS STATUS,
+            TO_CHAR(SYSDATE, 'YYYY-MM') AS COMMUTE_MONTH
+        FROM MEMBER M
+        LEFT JOIN LECTURE L
+        ON M.MEMBER_NO = L.MEMBER_NO
+        LEFT JOIN COMMUTE C
+        ON M.MEMBER_NO = C.MEMBER_NO
+        AND TRUNC(C.COMMUTE_DATE, 'MM') = TRUNC(SYSDATE, 'MM')
+        WHERE M.ROLE NOT IN ('STUDENT')
+        GROUP BY
+            M.MEMBER_NO,
+            M.MEMBER_NAME,
+            L.LECTURE_NAME,
+            M.PHONE,
+            M.ROLE,
+            M.STATUS
+        ORDER BY M.MEMBER_NAME
+
+    </select>
+
+
+    <!--금일 본인 수업을 듣는 반 리스트-->
+    <select id="selectTodayLectureClass" parameterType="int" resultMap="classResultMap">
+        SELECT C.CLASS_NAME,
+            C.CLASS_NO,
+            LC.PLAN_DATE
+        FROM CLASS C
+        JOIN CLASS_LECTURE CL
+        ON C.CLASS_NO = CL.CLASS_NO
+        JOIN LECTURE L
+        ON CL.LECTURE_NO = L.LECTURE_NO
+        JOIN LECTURE_CONTROL LC
+        ON CL.CLASS_LECTURE_NO = LC.CLASS_LECTURE_NO
+        WHERE TO_CHAR(LC.PLAN_DATE,'YYYY-MM-DD') = TO_CHAR(SYSDATE,'YYYY-MM-DD')
+        AND L.MEMBER_NO = #{memberNo}
+    </select>
+
+    <!--선택한 반 정보-->
+    <select id="selectClassInfo" parameterType="int" resultMap="classResultMap">
+        SELECT C.CLASS_NAME,
+                C.CLASS_NO,
+                C.MEMBER_COUNT,
+                LC.CONTROLL_NO
+        FROM CLASS C
+        JOIN CLASS_LECTURE CL
+        ON C.CLASS_NO = CL.CLASS_NO
+        JOIN LECTURE_CONTROL LC
+        ON CL.CLASS_LECTURE_NO = LC.CLASS_LECTURE_NO
+        WHERE C.CLASS_NO = #{classNo}
+    </select>
+
+    <!--선택한 반의 소속 학생-->
+    <select id="selectAttendStudentList" resultType="int" resultMap="attendResultMap">
+        SELECT M.MEMBER_NAME,
+                CS.STUDENT_NO,
+                C.CLASS_NAME,
+                A.ATTEND_STATUS
+        FROM MEMBER M
+        JOIN CLASS_STUDENT CS
+        ON M.MEMBER_NO = CS.MEMBER_NO
+        JOIN CLASS C
+        ON CS.CLASS_NO = C.CLASS_NO
+        LEFT OUTER JOIN ATTEND A
+        ON A.STUDENT_NO = CS.STUDENT_NO
+        AND TO_CHAR(A.ATTEND_DATE,'YYYY-MM-DD') = TO_CHAR(SYSDATE,'YYYY-MM-DD')
+        WHERE C.CLASS_NO = #{classNo}
+    </select>
+
+    <!--학생 출석 처리-->
+    <insert id="studentAttendMan" parameterType="Attend">
+        INSERT INTO ATTEND(
+            ATTEND_NO,
+            ATTEND_STATUS,
+            SESSION_NO,
+            STUDENT_NO
+        ) VALUES (
+            SEQ_ANO.NEXTVAL,
+            #{attendStatus},
+            #{sessionNo},
+            #{studentNo}
+        )
+    </insert>
+
+    <insert id="attendClassAll" parameterType="java.util.List">
+        INSERT INTO ATTEND (ATTEND_NO, ATTEND_STATUS, SESSION_NO, STUDENT_NO)
+        SELECT SEQ_ANO.NEXTVAL,
+            t.attend_status,
+            t.session_no,
+            t.student_no
+        FROM (
+        <foreach collection="list" item="attendMap" separator="UNION ALL">
+            SELECT
+                #{attendMap.attend.attendStatus} AS attend_status,
+                #{attendMap.attend.sessionNo} AS session_no,
+                #{attendMap.attend.studentNo} AS student_no
+            FROM DUAL
+        </foreach>
+        ) t
+    </insert>
+
+    <!--학생 이번주 출결 데이터-->
+    <select id="selectStWeekAttendData" parameterType="Attend" resultMap="attendResultMap">
+        SELECT
+            TRUNC(ATTEND_DATE) AS ATTEND_DATE,
+            SUM(CASE WHEN ATTEND_STATUS = 'ATTEND' THEN 1 ELSE 0 END) AS ATTEND_COUNT,
+            SUM(CASE WHEN ATTEND_STATUS = 'LATE' THEN 1 ELSE 0 END) AS LATE_COUNT,
+            SUM(CASE WHEN ATTEND_STATUS = 'ABSENT' THEN 1 ELSE 0 END) AS ABSENT_COUNT,
+            ROUND(
+                ( (SUM(CASE WHEN ATTEND_STATUS = 'ATTEND' THEN 1 ELSE 0 END)
+                + SUM(CASE WHEN ATTEND_STATUS = 'LATE' THEN 1 ELSE 0 END)) / NULLIF(SUM(CASE WHEN ATTEND_STATUS IN ('ATTEND','LATE','ABSENT') THEN 1 ELSE 0 END), 0)
+                * 100), 2
+            ) AS ATTEND_RATE
+        FROM ATTEND
+        WHERE TRUNC(ATTEND_DATE) BETWEEN #{startDate} AND #{endDate}
+        GROUP BY TRUNC(ATTEND_DATE)
+        ORDER BY TRUNC(ATTEND_DATE)
+    </select>
+
+    <!--전체 학생 출결 데이터-->
+    <select id="selectStAllAttendData" resultMap="attendResultMap">
+        select
+            ATTEND_STATUS,
+            COUNT(STUDENT_NO) AS ATTEND_COUNT
+        FROM ATTEND
+        GROUP BY
+        ATTEND_STATUS
+    </select>
+
+    <!--전체 학생 올해 월별 출결 데이터-->
+    <select id="selectStMonthAttendData" resultMap="attendResultMap">
+        SELECT
+            TO_CHAR(ATTEND_DATE, 'YYYY-MM') AS ATTEND_MONTH,
+            SUM(CASE WHEN ATTEND_STATUS = 'ATTEND' THEN 1 ELSE 0 END) AS ATTEND_COUNT,
+            SUM(CASE WHEN ATTEND_STATUS = 'LATE' THEN 1 ELSE 0 END) AS LATE_COUNT,
+            SUM(CASE WHEN ATTEND_STATUS = 'ABSENT' THEN 1 ELSE 0 END) AS ABSENT_COUNT,
+            ROUND(
+                (
+                    (SUM(CASE WHEN ATTEND_STATUS = 'ATTEND' THEN 1 ELSE 0 END)
+                    + SUM(CASE WHEN ATTEND_STATUS = 'LATE' THEN 1 ELSE 0 END)) / NULLIF(SUM(CASE WHEN ATTEND_STATUS IN ('ATTEND','LATE','ABSENT') THEN 1 ELSE 0 END), 0)
+                    * 100
+                ), 2
+            ) AS ATTEND_RATE
+        FROM ATTEND
+        WHERE TO_CHAR(ATTEND_DATE, 'YYYY') = TO_CHAR(SYSDATE,'YYYY')
+        GROUP BY TO_CHAR(ATTEND_DATE, 'YYYY-MM')
+        ORDER BY TO_CHAR(ATTEND_DATE, 'YYYY-MM')
+    </select>
+
+    <!--출결정정 요청 리스트-->
+    <select id="selectAttendUpdateList" parameterType="int" resultMap="attendUpdateResultMap">
+        SELECT
+            U.ATTEND_UPDATE_NO,
+            U.ATTEND_UPDATE_CONTENT,
+            U.CORRECTION_APPLICATION_DATE,
+            U.STATUS,
+            U.REFUSAL,
+            ST.MEMBER_NAME AS studentName,
+            CASE WHEN F.ATTEND_UPDATE_FILE_NO IS NULL THEN 'N' ELSE 'Y' END AS hasFile
+        FROM ATTEND_UPDATE U
+        /* 출결 → 학생 */
+        JOIN ATTEND A
+            ON U.ATTEND_NO = A.ATTEND_NO
+        /* 학생 ↔ 반 */
+        JOIN CLASS_STUDENT CS
+            ON A.STUDENT_NO = CS.STUDENT_NO
+        /* 학생(Member) */
+        JOIN MEMBER ST
+            ON CS.MEMBER_NO = ST.MEMBER_NO
+        JOIN LECTURE_CONTROL LC
+            ON A.SESSION_NO = LC.CONTROLL_NO
+        JOIN CLASS_LECTURE CL
+            ON LC.CLASS_LECTURE_NO = CL.CLASS_LECTURE_NO
+        JOIN LECTURE L
+            ON CL.LECTURE_NO = L.LECTURE_NO
+        /* 첨부파일 */
+        LEFT JOIN ATTEND_UPDATE_FILE F
+            ON U.ATTEND_UPDATE_NO = F.ATTEND_UPDATE_NO
+        /* ★ 강사 번호로 필터링 (로그인한 강사) */
+        WHERE L.MEMBER_NO = #{teacher_no}
+        ORDER BY U.ATTEND_UPDATE_NO DESC
+    </select>
+
+    <!--출결정정 요청 데이터-->
+    <select id="selectAttendUpdateDetail" parameterType="int" resultMap="attendUpdateResultMap">
+        SELECT
+            U.ATTEND_UPDATE_NO,
+            U.ATTEND_UPDATE_CONTENT,
+            U.CORRECTION_APPLICATION_DATE,
+            U.STATUS,
+            U.REFUSAL,
+            U.ATTEND_NO,
+            U.ATTEND_STATUS,
+
+            F.ATTEND_UPDATE_FILE_NO,
+            F.ATTEND_UPDATE_FILE_NAME,
+            F.ATTEND_UPDATE_FILE_ORI_NAME,
+            F.FILE_PATH
+
+        FROM ATTEND_UPDATE U
+        LEFT JOIN ATTEND_UPDATE_FILE F
+            ON U.ATTEND_UPDATE_NO = F.ATTEND_UPDATE_NO
+        WHERE U.ATTEND_UPDATE_NO = #{attendUpdateNo}
+    </select>
+    <select id="selectOrderAttendInfo" parameterType="AttendUpdate" resultMap="attendUpdateResultMap">
+        SELECT M.MEMBER_NO AS APPROVER_MEMBER_NO,
+                A.ATTEND_NO
+        FROM ATTEND A
+        JOIN CLASS_STUDENT CS
+        ON A.STUDENT_NO = CS.STUDENT_NO
+        JOIN LECTURE_CONTROL LC
+        ON A.SESSION_NO = LC.CONTROLL_NO
+        JOIN CLASS_LECTURE CL
+        ON LC.CLASS_LECTURE_NO = CL.CLASS_LECTURE_NO
+        JOIN LECTURE L
+        ON CL.LECTURE_NO =  L.LECTURE_NO
+        JOIN MEMBER M
+        ON L.MEMBER_NO = M.MEMBER_NO
+        WHERE TO_CHAR(A.ATTEND_DATE, 'YYYY-MM-DD') = #{correctionApplicationDate}
+        AND CS.MEMBER_NO = #{memberNo}
+    </select>
+
+    <insert id="insertAttendOrder" parameterType="AttendUpdate">
+        <selectKey keyProperty="attendUpdateNo" resultType="_int" order="BEFORE">
+            SELECT SEQ_AUNO.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO ATTEND_UPDATE(
+                ATTEND_UPDATE_NO,
+                ATTEND_UPDATE_CONTENT,
+                CORRECTION_APPLICATION_DATE,
+                REFUSAL,
+                APPROVER_MEMBER_NO,
+                ATTEND_NO,
+                ATTEND_STATUS
+        ) VALUES (
+                #{attendUpdateNo},
+                #{attendUpdateContent},
+                #{correctionApplicationDate},
+                #{refusal},
+                #{approverMemberNo},
+                #{attendNo},
+                #{attendStatus}
+        )
+    </insert>
+
+    <!--출석 정정 신청 리스트-->
+    <select id="selectAttendOrderList" parameterType="int" resultMap="attendUpdateResultMap">
+        SELECT AU.CORRECTION_APPLICATION_DATE,
+                AU.ATTEND_UPDATE_CONTENT,
+                CASE WHEN AU.UPDATE_DATE != NULL THEN AU.UPDATE_DATE
+                    ELSE NULL END AS UPDATE_DATE,
+                CASE WHEN AU.STATUS = 'REQUESTED' THEN '대기'
+                    WHEN AU.STATUS = 'APPROVED' THEN '승인'
+                    ELSE '반려' END AS STATUS
+        FROM ATTEND_UPDATE AU
+        JOIN ATTEND A
+        ON AU.ATTEND_NO = A.ATTEND_NO
+        JOIN CLASS_STUDENT CS
+        ON A.STUDENT_NO = CS.STUDENT_NO
+        WHERE CS.MEMBER_NO = #{memberNo}
+    </select>
+
+    <insert id="insertAttendFile" parameterType="AttendUpdateFile">
+        INSERT INTO ATTEND_UPDATE_FILE (
+            ATTEND_UPDATE_FILE_NO,
+            ATTEND_UPDATE_NO,
+            ATTEND_UPDATE_FILE_NAME,
+            FILE_PATH,
+            ATTEND_UPDATE_FILE_ORI_NAME
+        ) VALUES (
+            SEQ_AUFNO.NEXTVAL,
+            #{attendUpdateNo},
+            #{attendUpdateFileName},
+            #{filePath},
+            #{attendUpdateFileOriName}
+        )
+
+    </insert>
+
+    <!--출결정정 승인 반려-->
+    <update id="updateAttendCorrect" parameterType="map">
+        UPDATE ATTEND_UPDATE
+        SET STATUS = #{status},
+            REFUSAL = #{refusal},
+            APPROVER_MEMBER_NO = #{approverNo},
+            UPDATE_DATE = SYSDATE
+        WHERE ATTEND_UPDATE_NO = #{attendUpdateNo}
+    </update>
+
+    <!--알람 발행용 정정 요청자-->
+    <select id="selectAttendOrderMemberNo" parameterType="int" resultType="int">
+        SELECT CT.MEMBER_NO
+        FROM ATTEND_UPDATE AU
+        JOIN ATTEND A
+        ON AU.ATTEND_NO = A.ATTEND_NO
+        JOIN CLASS_STUDENT CT
+        ON A.STUDENT_NO = CT.STUDENT_NO
+        WHERE AU.ATTEND_UPDATE_NO = #{attendUpdateNo}
+    </select>
+</mapper>
